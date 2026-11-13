@@ -43,6 +43,7 @@ RUN rosdep update && \
         fakeroot "debian/rules" binary && \
         # Install the package.
         cd ".." && sudo apt-get install -y "./"*".deb" && rm "./"*".deb"; \
+        cd ".." && sudo apt-get install -y "./"*".deb" && rm "./"*".deb"; \
     done && \
     \
     sudo rm -rf "${HOME}/.ros/rosdep/"*
@@ -59,7 +60,9 @@ RUN git clone -b "v1.3.1" --depth 1 "https://github.com/Livox-SDK/Livox-SDK2.git
 
 # Livox ROS Driver 2
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
         ros-${ROS_DISTRO}-pcl-conversions && \
+    sudo apt-get -y autoremove && sudo apt-get clean && sudo rm -rf "/var/lib/apt/lists/"* && \
     sudo apt-get -y autoremove && sudo apt-get clean && sudo rm -rf "/var/lib/apt/lists/"* && \
     \
     rosdep update && \
@@ -75,12 +78,14 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     fakeroot "debian/rules" binary && \
     # Install the package.
     cd ".." && sudo apt-get install -y "./"*".deb" && rm "./"*".deb" && \
+    cd ".." && sudo apt-get install -y "./"*".deb" && rm "./"*".deb" && \
     sudo rm -rf "${HOME}/.ros/rosdep/"*
 
 # Agilex PiPER
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
         can-utils \
-        ethtool && \
+        ethtool&& \
     sudo apt-get -y autoremove && sudo apt-get clean && sudo rm -rf "/var/lib/apt/lists/"* && \
     \
     pip install --break-system-packages \
@@ -96,3 +101,4 @@ CMD "${REPOSITORY_DIRECTORY}/.devcontainer/scripts/post_start_command" && \
     cd "${REPOSITORY_DIRECTORY}/colcon_ws" && \
     source "install/setup.bash" && \
     ros2 launch sfg_go2_bringup "bringup.launch.py"
+
