@@ -33,7 +33,7 @@ sfg_utils__add_component("joint_state_publisher" "${PROJECT_NAME}::JointStatePub
   sfg_utils::sfg_utils
   PUBLIC
   rclcpp::rclcpp
-  ${sensor_msgs_TARGETS}
+  sensor_msgs::sensor_msgs
   sfg_unitree_sdk2
   EXPORT_DEPENDENCIES
   rclcpp
@@ -50,10 +50,10 @@ sfg_utils__add_component("locomotion_controller" "${PROJECT_NAME}::LocomotionCon
   rclcpp_components::component
   sfg_utils::sfg_utils
   PUBLIC
-  ${nav_msgs_TARGETS}
-  ${geometry_msgs_TARGETS}
+  nav_msgs::nav_msgs
+  geometry_msgs::geometry_msgs
   rclcpp::rclcpp
-  ${sfg_agent_msgs_TARGETS}
+  sfg_agent_msgs::sfg_agent_msgs
   sfg_hardware_interface::sfg_hardware_interface
   sfg_unitree_sdk2
   tf2_ros::tf2_ros
