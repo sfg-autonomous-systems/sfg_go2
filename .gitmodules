@@ -1,9 +1,12 @@
 [submodule ".devcontainer"]
 	path = .devcontainer
 	url = ../sfg_agent_devcontainer.git
+	branch = humble
 [submodule "colcon_ws/src/sfg_agent_common"]
 	path = colcon_ws/src/sfg_agent_common
 	url = ../sfg_agent_common.git
+	branch = humble
 [submodule "colcon_ws/src/sfg_go2_shared"]
 	path = colcon_ws/src/sfg_go2_shared
 	url = ../sfg_go2_shared.git
+	branch = humble
