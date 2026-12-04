@@ -2,7 +2,7 @@ import launch
 import sfg_utils.launch_utils
 from launch.actions import SetLaunchConfiguration
 from launch.substitutions import PathJoinSubstitution
-from launch_ros.actions import ComposableNodeContainer, PushRosNamespace
+from launch_ros.actions import ComposableNodeContainer
 from launch_ros.substitutions import FindPackageShare
 from rospkg import get_package_name
 from sfg_utils.fqn import RosFqnBuilder, RosFqnSegment, Scope
@@ -49,9 +49,6 @@ def generate_launch_description() -> launch.LaunchDescription:
                 output="screen",
                 composable_node_descriptions=agent_launch_description_entities.composable_nodes
                 + hardware_interface_launch_description_entities.composable_nodes,
-            ),
-            PushRosNamespace(
-                local_namespace.build(RosFqnSegment.Scope, RosFqnSegment.Agent)
             ),
         ]
     )
