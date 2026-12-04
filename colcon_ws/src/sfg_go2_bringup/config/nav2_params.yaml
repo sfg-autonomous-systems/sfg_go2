@@ -1,8 +1,8 @@
 bt_navigator:
   ros__parameters:
     global_frame: map
-    robot_base_frame: sfg_go2_01/base_link
-    odom_topic: /global/sfg_go2_01/locomotion_controller/odom
+    robot_base_frame: base_link
+    odom_topic: odom
     transform_tolerance: 0.3
     default_server_timeout: 20
     navigators: ["navigate_to_pose", "navigate_through_poses"]
@@ -13,10 +13,10 @@ bt_navigator:
 
 collision_monitor:
   ros__parameters:
-    base_frame_id: sfg_go2_01/base_link
-    odom_frame_id: sfg_go2_01/odom
+    base_frame_id: base_link
+    odom_frame_id: odom
     cmd_vel_in_topic: cmd_vel_smoothed
-    cmd_vel_out_topic: /global/sfg_go2_01/locomotion_controller/cmd_vel
+    cmd_vel_out_topic: cmd_vel
     transform_tolerance: 0.2
     source_timeout: 1.0
     base_shift_correction: true
@@ -34,8 +34,7 @@ collision_monitor:
     observation_sources: ["pointcloud"]
     pointcloud:
       type: "pointcloud"
-      topic: /global/sfg_go2_01/lidar_back/point_cloud
-      pointcloud:
+      topic: /point_cloud
       min_height: 0.15 # Boden/Beine ausblenden
       max_height: 0.8
       enabled: false
@@ -47,7 +46,7 @@ controller_server:
     min_y_velocity_threshold: 0.001
     min_theta_velocity_threshold: 0.001
     failure_tolerance: 0.3
-    odom_topic: /global/sfg_go2_01/locomotion_controller/odom
+    odom_topic: odom
     progress_checker_plugins: ["progress_checker"]
     goal_checker_plugins: ["general_goal_checker"]
     controller_plugins: ["FollowPath"]
@@ -159,8 +158,8 @@ local_costmap:
     ros__parameters:
       update_frequency: 5.0
       publish_frequency: 2.0
-      global_frame: sfg_go2_01/odom
-      robot_base_frame: sfg_go2_01/base_link
+      global_frame: odom
+      robot_base_frame: base_link
       rolling_window: true
       width: 4
       height: 4
@@ -173,7 +172,7 @@ local_costmap:
         enabled: false
         observation_sources: lidar
         lidar:
-          topic: /global/sfg_go2_01/lidar_back/point_cloud
+          topic: /point_cloud
           data_type: "PointCloud2"
           marking: true
           clearing: true
@@ -194,7 +193,7 @@ global_costmap:
   global_costmap:
     ros__parameters:
       global_frame: map
-      robot_base_frame: sfg_go2_01/base_link
+      robot_base_frame: base_link
       rolling_window: true
       width: 10
       height: 10
@@ -209,7 +208,7 @@ global_costmap:
         enabled: true
         observation_sources: lidar
         lidar:
-          topic: /global/sfg_go2_01/lidar_back/point_cloud
+          topic: /point_cloud
           data_type: "PointCloud2"
           marking: true
           clearing: true
@@ -258,9 +257,9 @@ behavior_server:
       plugin: "nav2_behaviors::BackUp"
     wait:
       plugin: "nav2_behaviors::Wait"
-    local_frame: sfg_go2_01/odom
+    local_frame: odom
     global_frame: map
-    robot_base_frame: sfg_go2_01/base_link
+    robot_base_frame: base_link
     transform_tolerance: 0.3
     simulate_ahead_time: 2.0
     max_rotational_vel: 0.8
@@ -287,15 +286,15 @@ velocity_smoother:
     min_velocity: [-0.2, -0.3, -0.8]
     max_accel: [1.0, 1.0, 2.0]
     max_decel: [-1.5, -1.0, -2.5]
-    odom_topic: /global/sfg_go2_01/locomotion_controller/odom
+    odom_topic: odom
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
 
 docking_server:
   ros__parameters:
-    base_frame: sfg_go2_01/base_link
-    fixed_frame: sfg_go2_01/odom
+    base_frame: base_link
+    fixed_frame: odom
     controller_frequency: 20.0
     dock_plugins: ["simple_charging_dock"]
     simple_charging_dock:
@@ -305,3 +304,16 @@ docking_server:
       type: "simple_charging_dock"
       frame: map
       pose: [0.0, 0.0, 0.0]
+
+lifecycle_manager_navigation:
+  ros__parameters:
+    autostart: true
+    node_names:
+      - behavior_server
+      - bt_navigator
+      - collision_monitor
+      - controller_server
+      - planner_server
+      - smoother_server
+      - velocity_smoother
+      - waypoint_follower
