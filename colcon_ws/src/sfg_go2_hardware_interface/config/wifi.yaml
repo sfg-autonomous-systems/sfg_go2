@@ -1,0 +1,7 @@
+/**:
+  ros__parameters:
+    network_interface: wlP1p1s0
+    frame_id: sfg_go2_01/wifi_module
+    antenna_frame_ids:
+      - sfg_go2_01/auxiliary_wifi_antenna
+      - sfg_go2_01/main_wifi_antenna
