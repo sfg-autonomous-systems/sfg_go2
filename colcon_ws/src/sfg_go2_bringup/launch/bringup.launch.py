@@ -60,7 +60,6 @@ def generate_launch_description() -> launch.LaunchDescription:
                         RosFqnSegment.Scope, RosFqnSegment.Agent
                     ),
                     param_rewrites={
-                        "lifecycle_manager_navigation.ros__parameters.autostart": "True",
                         "bt_navigator.ros__parameters.robot_base_frame": local_namespace.resource(
                             Resource.Custom, "base_link"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
@@ -69,6 +68,12 @@ def generate_launch_description() -> launch.LaunchDescription:
                         )
                         .resource(Resource.PointCloud)
                         .build(),
+                        "collision_monitor.ros__parameters.base_frame_id": local_namespace.resource(
+                            Resource.Custom, "base_link"
+                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "collision_monitor.ros__parameters.odom_frame_id": local_namespace.resource(
+                            Resource.Custom, "odom"
+                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
                         "local_costmap.local_costmap.ros__parameters.global_frame": local_namespace.resource(
                             Resource.Custom, "odom"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
