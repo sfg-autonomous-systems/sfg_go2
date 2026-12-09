@@ -60,9 +60,25 @@ def generate_launch_description() -> launch.LaunchDescription:
                         RosFqnSegment.Scope, RosFqnSegment.Agent
                     ),
                     param_rewrites={
+                        "behavior_server.ros__parameters.robot_base_frame": local_namespace.resource(
+                            Resource.Custom, "base_link"
+                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "behavior_server.ros__parameters.local_frame": local_namespace.resource(
+                            Resource.Custom, "odom"
+                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
                         "bt_navigator.ros__parameters.robot_base_frame": local_namespace.resource(
                             Resource.Custom, "base_link"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "bt_navigator.ros__parameters.odom_topic": local_namespace.component(
+                            Component.LocomotionController
+                        )
+                        .resource(Resource.Odom)
+                        .build(),
+                        "controller_server.ros__parameters.odom_topic": local_namespace.component(
+                            Component.LocomotionController
+                        )
+                        .resource(Resource.Odom)
+                        .build(),
                         "collision_monitor.ros__parameters.pointcloud.topic": global_namespace.component(
                             Component.Lidar, "back"
                         )
@@ -74,6 +90,11 @@ def generate_launch_description() -> launch.LaunchDescription:
                         "collision_monitor.ros__parameters.odom_frame_id": local_namespace.resource(
                             Resource.Custom, "odom"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "collision_monitor.ros__parameters.cmd_vel_out_topic": global_namespace.component(
+                            Component.LocomotionController
+                        )
+                        .resource(Resource.CmdVel)
+                        .build(),
                         "local_costmap.local_costmap.ros__parameters.global_frame": local_namespace.resource(
                             Resource.Custom, "odom"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
@@ -88,17 +109,24 @@ def generate_launch_description() -> launch.LaunchDescription:
                         "global_costmap.global_costmap.ros__parameters.robot_base_frame": local_namespace.resource(
                             Resource.Custom, "base_link"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "global_costmap.global_costmap.ros__parameters.robot_base_frame": local_namespace.resource(
+                            Resource.Custom, "base_link"
+                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
                         "global_costmap.global_costmap.ros__parameters.obstacle_layer.lidar.topic": global_namespace.component(
                             Component.Lidar, "back"
                         )
                         .resource(Resource.PointCloud)
                         .build(),
-                        "behavior_server.ros__parameters.robot_base_frame": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "behavior_server.ros__parameters.local_frame": local_namespace.resource(
-                            Resource.Custom, "odom"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "smoother_server.ros__parameters.odom_topic": local_namespace.component(
+                            Component.LocomotionController
+                        )
+                        .resource(Resource.Odom)
+                        .build(),
+                        "velocity_smoother.ros__parameters.odom_topic": local_namespace.component(
+                            Component.LocomotionController
+                        )
+                        .resource(Resource.Odom)
+                        .build(),
                     },
                     convert_types=True,
                 ),
