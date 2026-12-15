@@ -106,13 +106,20 @@ def generate_launch_description() -> launch.LaunchDescription:
                         )
                         .resource(Resource.PointCloud)
                         .build(),
-                        "global_costmap.global_costmap.ros__parameters.robot_base_frame": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
+                        "local_costmap.local_costmap.ros__parameters.obstacle_layer.lidar_clearing.topic": global_namespace.component(
+                            Component.Lidar, "back"
+                        )
+                        .resource(Resource.PointCloud)
+                        .build(),
                         "global_costmap.global_costmap.ros__parameters.robot_base_frame": local_namespace.resource(
                             Resource.Custom, "base_link"
                         ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
                         "global_costmap.global_costmap.ros__parameters.obstacle_layer.lidar.topic": global_namespace.component(
+                            Component.Lidar, "back"
+                        )
+                        .resource(Resource.PointCloud)
+                        .build(),
+                        "global_costmap.global_costmap.ros__parameters.obstacle_layer.lidar_clearing.topic": global_namespace.component(
                             Component.Lidar, "back"
                         )
                         .resource(Resource.PointCloud)

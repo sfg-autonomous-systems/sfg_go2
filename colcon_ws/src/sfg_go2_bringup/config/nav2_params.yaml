@@ -58,7 +58,9 @@ controller_server:
       required_movement_angle: 0.5
       movement_time_allowance: 10.0
     general_goal_checker:
-      stateful: true
+      # Not stateful: on a coverage run the robot can pass the path end early (e.g. on a detour after a turn). A stateful
+      # checker latched "xy reached" there and reported success later at the path START once the yaw happened to match.
+      stateful: false
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.25
@@ -73,11 +75,17 @@ controller_server:
       rotate_to_heading_angular_vel: 1.0 # above the Go2's min in-place yaw rate of 0.4 (locomotion_controller.yaml)
       max_angular_accel: 2.0
       simulate_ahead_time: 1.0
-      rotate_to_goal_heading: false
+      # Turn in place to the goal heading once inside xy_goal_tolerance. Without it nothing turned the robot to the
+      # heading of the coverage start pose; it dithered ~25 s around the start until the yaw matched by chance.
+      rotate_to_goal_heading: true
       rotate_to_heading_once: false
       closed_loop: false
       use_path_orientations: false
-      time_steps: 56
+      # 1 s horizon. GoalCritic.threshold_to_consider must be >= the reach of the horizon (vx_max * time_steps * model_dt),
+      # otherwise between the threshold and the reach only PathFollowCritic (end point of the trajectory) is active,
+      # nothing rewards moving NOW, and MPPI keeps postponing the motion (robot stalled 0.6 m before the coverage start).
+      # A short reach lets the threshold stay small, which a lawnmower path needs (see GoalCritic).
+      time_steps: 20
       model_dt: 0.05
       batch_size: 2000
       # MPPI clamps its first command to the MEASURED speed + ax_max * model_dt. The Go2 always walks a bit slower
@@ -91,12 +99,18 @@ controller_server:
       vx_std: 0.3
       vy_std: 0.2
       wz_std: 0.4
+      # Turn radius at wz_max 1.0 is ~vx: the coverage U-turns (0.2 m radius) are only followed closely at ~0.3 m/s.
       vx_max: 0.6
       vx_min: -0.15
       vy_max: 0.1
       wz_max: 1.0
       iteration_count: 1
-      prune_distance: 3.0
+      # With 3.0 (and the default 2.0 m search distance) the tracked path spanned ~5 m, i.e. 2-3 neighbouring lanes
+      # (0.4 m spacing), and the critics pulled the robot onto them.
+      prune_distance: 1.5
+      # Arc length along the path searched for the closest point; must stay below lane spacing + turn length (~1.0 m),
+      # otherwise the closest point can jump to the adjacent lane.
+      max_robot_pose_search_dist: 1.0
       transform_tolerance: 0.1
       temperature: 0.3
       gamma: 0.015
@@ -125,7 +139,9 @@ controller_server:
         enabled: true
         cost_power: 1
         cost_weight: 5.0
-        threshold_to_consider: 1.4
+        # Euclidean distance to the path END (not along the path). With 1.4, 46 % of the coverage path was inside it:
+        # path following switched off mid-turn and the robot was pulled straight towards the end. Keep <= lane spacing.
+        threshold_to_consider: 0.6 # = reach of the horizon (0.6 m/s * 1 s)
       GoalAngleCritic:
         enabled: false
         cost_power: 1
@@ -152,14 +168,16 @@ controller_server:
         max_path_occupancy_ratio: 0.05
         trajectory_point_step: 2
         threshold_to_consider: 0.5
-        offset_from_furthest: 20
+        # Critic only acts once the trajectories reach this many path points (0.05 m each) beyond the closest point.
+        # 20 (1 m) is more than the 0.6 m reach of the horizon -> the critic never acted.
+        offset_from_furthest: 6
         use_path_orientations: false
       PathFollowCritic:
         enabled: true
         cost_power: 1
         cost_weight: 5.0
         offset_from_furthest: 5
-        threshold_to_consider: 1.4
+        threshold_to_consider: 0.6 # must match GoalCritic (hand-over to it)
       PathAngleCritic:
         enabled: false
         cost_power: 1
