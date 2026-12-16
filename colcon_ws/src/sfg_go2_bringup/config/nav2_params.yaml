@@ -29,15 +29,15 @@ collision_monitor:
       time_before_collision: 1.2
       simulation_time_step: 0.1
       min_points: 20
-      visualize: true
-      enabled: false
+      enabled: true
     observation_sources: ["pointcloud"]
     pointcloud:
       type: "pointcloud"
       topic: /point_cloud
-      min_height: 0.15
-      max_height: 0.8
-      enabled: false
+      min_height: -0.15
+      max_height: 0.5
+      min_range: 0.5
+      enabled: true
 
 controller_server:
   ros__parameters:
@@ -72,8 +72,8 @@ controller_server:
       angular_dist_threshold: 0.35 # ~20 deg: rotate in place first if the heading is off by more
       angular_disengage_threshold: 0.15 # ~9 deg: stop rotating and hand over to MPPI
       forward_sampling_distance: 0.5
-      rotate_to_heading_angular_vel: 1.0 # above the Go2's min in-place yaw rate of 0.4 (locomotion_controller.yaml)
-      max_angular_accel: 2.0
+      rotate_to_heading_angular_vel: 1.5 # above the Go2's min in-place yaw rate of 0.4 (locomotion_controller.yaml)
+      max_angular_accel: 3.0
       simulate_ahead_time: 1.0
       # Turn in place to the goal heading once inside xy_goal_tolerance. Without it nothing turned the robot to the
       # heading of the coverage start pose; it dithered ~25 s around the start until the yaw matched by chance.
@@ -87,7 +87,7 @@ controller_server:
       # A short reach lets the threshold stay small, which a lawnmower path needs (see GoalCritic).
       time_steps: 20
       model_dt: 0.05
-      batch_size: 2000
+      batch_size: 1000
       # MPPI clamps its first command to the MEASURED speed + ax_max * model_dt. The Go2 always walks a bit slower
       # than commanded, so with 1.5 (+0.075 m/s) the command ratcheted down to standstill (stop-and-go).
       # 6.0 allows +0.3 m/s from the measured speed; the real acceleration is limited by the velocity_smoother
@@ -103,7 +103,7 @@ controller_server:
       vx_max: 0.6
       vx_min: -0.15
       vy_max: 0.1
-      wz_max: 1.0
+      wz_max: 1.3
       iteration_count: 1
       # With 3.0 (and the default 2.0 m search distance) the tracked path spanned ~5 m, i.e. 2-3 neighbouring lanes
       # (0.4 m spacing), and the critics pulled the robot onto them.
@@ -230,8 +230,8 @@ global_costmap:
       rolling_window: true
       width: 10
       height: 10
-      update_frequency: 3.0
-      publish_frequency: 3.0
+      update_frequency: 2.0
+      publish_frequency: 2.0
       resolution: 0.05
       track_unknown_space: false
       footprint: "[ [0.38, 0.20], [0.38, -0.20], [-0.38, -0.20], [-0.38, 0.20] ]"
@@ -314,10 +314,10 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: false
     feedback: "OPEN_LOOP"
-    max_velocity: [1.0, 0.5, 1.0]
-    min_velocity: [-0.15, -0.5, -1.0]
-    max_accel: [1.5, 1.5, 3.0]
-    max_decel: [-2.0, -1.5, -3.0]
+    max_velocity: [1.0, 0.5, 1.5]
+    min_velocity: [-0.15, -0.5, -1.5]
+    max_accel: [1.5, 1.5, 4.0]
+    max_decel: [-2.0, -1.5, -4.0]
     odom_topic: odom
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
