@@ -11,7 +11,7 @@ RUN git clone -b "${ROS_DISTRO}" --depth 1 "https://github.com/sfg-autonomous-sy
     sudo cmake --install "build" && sudo ldconfig
 
 # Intel RealSense SDK 2.0
-RUN git clone -b "v2.58.2" --depth 1 "https://github.com/IntelRealSense/librealsense.git" && \
+RUN git clone -b "v2.58.4" --depth 1 "https://github.com/IntelRealSense/librealsense.git" && \
     cd "librealsense" && \
     cmake -B "build" \
         -DBUILD_EXAMPLES=false \
@@ -24,7 +24,7 @@ RUN git clone -b "v2.58.2" --depth 1 "https://github.com/IntelRealSense/libreals
 
 # ROS Wrapper for Intel RealSense SDK 2.0
 RUN rosdep update && \
-    git clone -b "4.58.2" --depth 1 "https://github.com/IntelRealSense/realsense-ros.git" && \
+    git clone -b "4.58.4" --depth 1 "https://github.com/IntelRealSense/realsense-ros.git" && \
     cd "realsense-ros" && \
     \
     for package in "realsense2_camera_msgs" "realsense2_description" "realsense2_camera"; do \
@@ -54,6 +54,8 @@ RUN git clone -b "v1.3.1" --depth 1 "https://github.com/Livox-SDK/Livox-SDK2.git
     cd "Livox-SDK2" && \
     cmake -B "build" \
         -DCMAKE_BUILD_TYPE=Release \
+        # Livox SDK2 declares a minimum CMake version that CMake 4 no longer supports.
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
         # cstdint is no longer included by default in Ubuntu 24.04's version of gcc, so we need to add it manually.
         -DCMAKE_CXX_FLAGS="-include cstdint" && \
     cmake --build "build" -j$(nproc) && \
