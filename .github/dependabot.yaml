@@ -2,6 +2,17 @@ version: 2
 updates:
   - package-ecosystem: "gitsubmodule"
     directory: "/"
+    target-branch: "lyrical"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "chore(submodules)"
+    groups:
+      submodules:
+        patterns: ["*"]
+
+  - package-ecosystem: "gitsubmodule"
+    directory: "/"
     target-branch: "kilted"
     schedule:
       interval: "daily"
