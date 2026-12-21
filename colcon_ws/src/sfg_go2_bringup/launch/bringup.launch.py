@@ -5,7 +5,6 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.actions import ComposableNodeContainer
 from launch_ros.substitutions import FindPackageShare
-from nav2_common.launch import RewrittenYaml
 from rospkg import get_package_name
 from sfg_utils.fqn import (
     Component,
@@ -39,103 +38,23 @@ def generate_launch_description() -> launch.LaunchDescription:
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [
-                    FindPackageShare("sfg_nav2"),
+                    FindPackageShare("sfg_navigation"),
                     "launch",
-                    "nav2.launch.py",
+                    "navigation.launch.py",
                 ]
             )
         ),
         launch_arguments=[
             (
-                "param_file",
-                RewrittenYaml(
-                    source_file=PathJoinSubstitution(
-                        [
-                            FindPackageShare(package_name),
-                            "config",
-                            "nav2_params.yaml",
-                        ]
-                    ),
-                    root_key=local_namespace.build(
-                        RosFqnSegment.Scope, RosFqnSegment.Agent
-                    ),
-                    param_rewrites={
-                        "behavior_server.ros__parameters.robot_base_frame": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "behavior_server.ros__parameters.local_frame": local_namespace.resource(
-                            Resource.Custom, "odom"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "bt_navigator.ros__parameters.robot_base_frame": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "bt_navigator.ros__parameters.odom_topic": local_namespace.component(
-                            Component.LocomotionController
-                        )
-                        .resource(Resource.Odom)
-                        .build(),
-                        "controller_server.ros__parameters.odom_topic": local_namespace.component(
-                            Component.LocomotionController
-                        )
-                        .resource(Resource.Odom)
-                        .build(),
-                        "collision_monitor.ros__parameters.pointcloud.topic": global_namespace.component(
-                            Component.Lidar, "back"
-                        )
-                        .resource(Resource.PointCloud)
-                        .build(),
-                        "collision_monitor.ros__parameters.base_frame_id": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "collision_monitor.ros__parameters.odom_frame_id": local_namespace.resource(
-                            Resource.Custom, "odom"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "collision_monitor.ros__parameters.cmd_vel_out_topic": global_namespace.component(
-                            Component.LocomotionController
-                        )
-                        .resource(Resource.CmdVel)
-                        .build(),
-                        "local_costmap.local_costmap.ros__parameters.global_frame": local_namespace.resource(
-                            Resource.Custom, "odom"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "local_costmap.local_costmap.ros__parameters.robot_base_frame": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "local_costmap.local_costmap.ros__parameters.obstacle_layer.lidar.topic": global_namespace.component(
-                            Component.Lidar, "back"
-                        )
-                        .resource(Resource.PointCloud)
-                        .build(),
-                        "local_costmap.local_costmap.ros__parameters.obstacle_layer.lidar_clearing.topic": global_namespace.component(
-                            Component.Lidar, "back"
-                        )
-                        .resource(Resource.PointCloud)
-                        .build(),
-                        "global_costmap.global_costmap.ros__parameters.robot_base_frame": local_namespace.resource(
-                            Resource.Custom, "base_link"
-                        ).build(RosFqnSegment.Agent, RosFqnSegment.Resource),
-                        "global_costmap.global_costmap.ros__parameters.obstacle_layer.lidar.topic": global_namespace.component(
-                            Component.Lidar, "back"
-                        )
-                        .resource(Resource.PointCloud)
-                        .build(),
-                        "global_costmap.global_costmap.ros__parameters.obstacle_layer.lidar_clearing.topic": global_namespace.component(
-                            Component.Lidar, "back"
-                        )
-                        .resource(Resource.PointCloud)
-                        .build(),
-                        "smoother_server.ros__parameters.odom_topic": local_namespace.component(
-                            Component.LocomotionController
-                        )
-                        .resource(Resource.Odom)
-                        .build(),
-                        "velocity_smoother.ros__parameters.odom_topic": local_namespace.component(
-                            Component.LocomotionController
-                        )
-                        .resource(Resource.Odom)
-                        .build(),
-                    },
-                    convert_types=True,
+                "point_cloud_topic",
+                global_namespace.component(Component.Lidar, "back")
+                .resource(Resource.PointCloud)
+                .build(),
+            ),
+            (
+                "parameter_filepath",
+                PathJoinSubstitution(
+                    [FindPackageShare(package_name), "config", "navigation.yaml"]
                 ),
             ),
         ],
