@@ -27,6 +27,13 @@ RUN rosdep update && \
     git clone -b "4.58.4" --depth 1 "https://github.com/IntelRealSense/realsense-ros.git" && \
     cd "realsense-ros" && \
     \
+    # rclcpp rejects integer ranges on bool parameters since Lyrical, which prevents the camera from starting.
+    # Fixed upstream after 4.59.2, remove this once the wrapper is updated.
+    sed -i 's/^\( *\)parameter_descriptor.integer_range.push_back(range);/\1if (!std::is_same<T, bool>::value) parameter_descriptor.integer_range.push_back(range);/' \
+        "realsense2_camera/src/sensor_params.cpp" && \
+    grep -q "if (!std::is_same<T, bool>::value) parameter_descriptor.integer_range" \
+        "realsense2_camera/src/sensor_params.cpp" && \
+    \
     for package in "realsense2_camera_msgs" "realsense2_description" "realsense2_camera"; do \
         cd "${package}" && \
         # Generate debian files.
