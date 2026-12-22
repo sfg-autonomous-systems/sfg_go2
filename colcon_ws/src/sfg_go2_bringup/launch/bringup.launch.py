@@ -1,11 +1,18 @@
 import launch
 import sfg_utils.launch_utils
-from launch.actions import SetLaunchConfiguration
+from launch.actions import IncludeLaunchDescription, SetLaunchConfiguration
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.actions import ComposableNodeContainer
 from launch_ros.substitutions import FindPackageShare
 from rospkg import get_package_name
-from sfg_utils.fqn import RosFqnBuilder, RosFqnSegment, Scope
+from sfg_utils.fqn import (
+    Component,
+    Resource,
+    RosFqnBuilder,
+    RosFqnSegment,
+    Scope,
+)
 
 package_name = get_package_name(__file__)
 local_namespace = RosFqnBuilder().scope(Scope.Local).agent()
@@ -27,6 +34,32 @@ def generate_launch_description() -> launch.LaunchDescription:
         )
     )
 
+    navigation_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [
+                    FindPackageShare("sfg_navigation"),
+                    "launch",
+                    "navigation.launch.py",
+                ]
+            )
+        ),
+        launch_arguments=[
+            (
+                "point_cloud_topic",
+                global_namespace.component(Component.Lidar, "back")
+                .resource(Resource.PointCloud)
+                .build(),
+            ),
+            (
+                "parameter_filepath",
+                PathJoinSubstitution(
+                    [FindPackageShare(package_name), "config", "navigation.yaml"]
+                ),
+            ),
+        ],
+    )
+
     return launch.LaunchDescription(
         [
             SetLaunchConfiguration(
@@ -39,6 +72,7 @@ def generate_launch_description() -> launch.LaunchDescription:
             *hardware_interface_launch_description_entities.launch_arguments,
             *agent_launch_description_entities.nodes,
             *hardware_interface_launch_description_entities.nodes,
+            navigation_launch,
             ComposableNodeContainer(
                 package="rclcpp_components",
                 executable="component_container_mt",
@@ -47,8 +81,10 @@ def generate_launch_description() -> launch.LaunchDescription:
                 ),
                 name="bringup_container",
                 output="screen",
-                composable_node_descriptions=agent_launch_description_entities.composable_nodes
-                + hardware_interface_launch_description_entities.composable_nodes,
+                composable_node_descriptions=[
+                    *agent_launch_description_entities.composable_nodes,
+                    *hardware_interface_launch_description_entities.composable_nodes,
+                ],
             ),
         ]
     )
