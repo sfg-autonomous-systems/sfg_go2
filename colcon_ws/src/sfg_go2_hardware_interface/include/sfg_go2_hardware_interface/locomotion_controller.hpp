@@ -23,6 +23,7 @@ namespace sfg_go2_hardware_interface
         void arm() override;
         void disarm() override;
         void emergency_stop() override;
+        void adjust_cmd(geometry_msgs::msg::TwistStamped &cmd) override;
         void apply_cmd(const geometry_msgs::msg::TwistStamped &cmd) override;
 
     private:
@@ -31,8 +32,8 @@ namespace sfg_go2_hardware_interface
         // ROS parameters
         std::string m_network_interface;
         float m_client_timeout;
-        double m_min_in_place_yaw_rate;
-        double m_min_walking_speed;
+        float m_min_in_place_yaw_rate;
+        float m_min_walking_speed;
 
         unitree::robot::ChannelSubscriberPtr<unitree_go::msg::dds_::SportModeState_> m_sport_mode_state_subscriber;
         std::unique_ptr<unitree::robot::go2::SportClient> m_sport_client;
